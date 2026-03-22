@@ -1,0 +1,2411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COVID-19 Dashboard — Design System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   CSS DESIGN TOKENS
+   ============================================================ */
+:root {
+  /* Primary */
+  --color-primary-50:  #EEF2FF;
+  --color-primary-100: #E0E7FF;
+  --color-primary-200: #C7D2FE;
+  --color-primary-300: #A5B4FC;
+  --color-primary-400: #818CF8;
+  --color-primary-500: #4B6BDF;
+  --color-primary-600: #3B5BD9;
+  --color-primary-700: #2C48C4;
+  --color-primary-800: #1A2F8F;
+  --color-primary-900: #1A2340;
+
+  /* Semantic — Success (Recovered) */
+  --color-success-50:  #F0FDF4;
+  --color-success-100: #DCFCE7;
+  --color-success-400: #4ADE80;
+  --color-success-500: #22C55E;
+  --color-success-600: #16A34A;
+
+  /* Semantic — Danger (Deaths) */
+  --color-danger-50:  #FFF1F2;
+  --color-danger-100: #FFE4E6;
+  --color-danger-400: #FB7185;
+  --color-danger-500: #EF4444;
+  --color-danger-600: #DC2626;
+
+  /* Semantic — Warning (Active) */
+  --color-warning-50:  #FFFBEB;
+  --color-warning-400: #FBBF24;
+  --color-warning-500: #F59E0B;
+
+  /* Neutral */
+  --color-neutral-0:   #FFFFFF;
+  --color-neutral-50:  #F8FAFC;
+  --color-neutral-100: #F1F5F9;
+  --color-neutral-200: #E2E8F0;
+  --color-neutral-300: #CBD5E1;
+  --color-neutral-400: #94A3B8;
+  --color-neutral-500: #64748B;
+  --color-neutral-600: #475569;
+  --color-neutral-700: #334155;
+  --color-neutral-800: #1E293B;
+  --color-neutral-900: #0F172A;
+
+  /* Map gradient (choropleth) */
+  --color-map-0: #EFF6FF;
+  --color-map-1: #BFDBFE;
+  --color-map-2: #93C5FD;
+  --color-map-3: #60A5FA;
+  --color-map-4: #3B82F6;
+  --color-map-5: #2563EB;
+  --color-map-6: #1D4ED8;
+  --color-map-7: #1E3A8A;
+
+  /* Typography */
+  --font-sans: 'Plus Jakarta Sans', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+
+  --font-size-xs:   0.75rem;   /* 12px */
+  --font-size-sm:   0.875rem;  /* 14px */
+  --font-size-base: 1rem;      /* 16px */
+  --font-size-lg:   1.125rem;  /* 18px */
+  --font-size-xl:   1.25rem;   /* 20px */
+  --font-size-2xl:  1.5rem;    /* 24px */
+  --font-size-3xl:  1.875rem;  /* 30px */
+  --font-size-4xl:  2.25rem;   /* 36px */
+  --font-size-5xl:  3rem;      /* 48px */
+
+  --font-weight-light:    300;
+  --font-weight-regular:  400;
+  --font-weight-medium:   500;
+  --font-weight-semibold: 600;
+  --font-weight-bold:     700;
+  --font-weight-extrabold:800;
+
+  --line-height-tight:  1.2;
+  --line-height-snug:   1.375;
+  --line-height-normal: 1.5;
+  --line-height-relaxed:1.625;
+
+  /* Spacing (base-4 scale) */
+  --space-1:  0.25rem;   /* 4px */
+  --space-2:  0.5rem;    /* 8px */
+  --space-3:  0.75rem;   /* 12px */
+  --space-4:  1rem;      /* 16px */
+  --space-5:  1.25rem;   /* 20px */
+  --space-6:  1.5rem;    /* 24px */
+  --space-8:  2rem;      /* 32px */
+  --space-10: 2.5rem;    /* 40px */
+  --space-12: 3rem;      /* 48px */
+  --space-16: 4rem;      /* 64px */
+  --space-20: 5rem;      /* 80px */
+
+  /* Border Radius */
+  --radius-sm:   4px;
+  --radius-md:   8px;
+  --radius-lg:   12px;
+  --radius-xl:   16px;
+  --radius-2xl:  20px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(0,0,0,.05);
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,.08), 0 2px 4px rgba(0,0,0,.04);
+  --shadow-lg: 0 10px 30px rgba(0,0,0,.10), 0 4px 8px rgba(0,0,0,.05);
+
+  /* Transitions */
+  --transition-fast:   150ms ease;
+  --transition-normal: 250ms ease;
+  --transition-slow:   400ms ease;
+}
+
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-normal);
+  color: var(--color-neutral-800);
+  background: var(--color-neutral-50);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.ds-layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  min-height: 100vh;
+}
+
+/* Sidebar nav */
+.ds-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  background: var(--color-neutral-0);
+  border-right: 1px solid var(--color-neutral-200);
+  padding: var(--space-8) 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.ds-sidebar-logo {
+  padding: 0 var(--space-6) var(--space-6);
+  border-bottom: 1px solid var(--color-neutral-100);
+  margin-bottom: var(--space-4);
+}
+
+.ds-sidebar-logo-mark {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.ds-sidebar-logo-icon {
+  width: 36px; height: 36px;
+  background: var(--color-primary-500);
+  border-radius: var(--radius-md);
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-size: var(--font-size-lg); font-weight: var(--font-weight-bold);
+}
+
+.ds-sidebar-logo-text {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-neutral-800);
+  line-height: 1.2;
+}
+
+.ds-sidebar-logo-text span {
+  display: block;
+  font-weight: var(--font-weight-regular);
+  color: var(--color-neutral-500);
+  font-size: var(--font-size-xs);
+}
+
+.ds-sidebar-section {
+  padding: var(--space-2) var(--space-6) var(--space-1);
+  font-size: 10px;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-neutral-400);
+  margin-top: var(--space-3);
+}
+
+.ds-sidebar a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-6);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-neutral-600);
+  text-decoration: none;
+  border-radius: 0;
+  transition: color var(--transition-fast), background var(--transition-fast);
+  position: relative;
+}
+
+.ds-sidebar a:hover {
+  color: var(--color-primary-600);
+  background: var(--color-primary-50);
+}
+
+.ds-sidebar a.active {
+  color: var(--color-primary-600);
+  background: var(--color-primary-50);
+  font-weight: var(--font-weight-semibold);
+}
+
+.ds-sidebar a.active::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--color-primary-500);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.ds-nav-dot {
+  width: 6px; height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-neutral-300);
+  flex-shrink: 0;
+}
+
+.ds-sidebar a.active .ds-nav-dot,
+.ds-sidebar a:hover .ds-nav-dot {
+  background: var(--color-primary-500);
+}
+
+/* Main content */
+.ds-main {
+  padding: var(--space-12) var(--space-12);
+  max-width: 1000px;
+}
+
+/* ============================================================
+   SECTION TITLES
+   ============================================================ */
+.ds-section {
+  margin-bottom: var(--space-20);
+  scroll-margin-top: var(--space-8);
+}
+
+.ds-section-header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  margin-bottom: var(--space-8);
+  padding-bottom: var(--space-6);
+  border-bottom: 1px solid var(--color-neutral-200);
+}
+
+.ds-section-number {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-primary-500);
+  background: var(--color-primary-50);
+  border: 1px solid var(--color-primary-100);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  margin-top: 6px;
+}
+
+.ds-section-title {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-neutral-900);
+  line-height: var(--line-height-tight);
+}
+
+.ds-section-desc {
+  font-size: var(--font-size-sm);
+  color: var(--color-neutral-500);
+  margin-top: var(--space-1);
+  line-height: var(--line-height-relaxed);
+}
+
+.ds-subsection {
+  margin-bottom: var(--space-10);
+}
+
+.ds-subsection-title {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-neutral-600);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: var(--space-4);
+}
+
+/* ============================================================
+   HERO BANNER
+   ============================================================ */
+.ds-hero {
+  background: linear-gradient(135deg, var(--color-primary-900) 0%, var(--color-primary-700) 60%, var(--color-primary-500) 100%);
+  border-radius: var(--radius-xl);
+  padding: var(--space-12) var(--space-12);
+  margin-bottom: var(--space-12);
+  color: white;
+  position: relative;
+  overflow: hidden;
+}
+
+.ds-hero::before {
+  content: '';
+  position: absolute;
+  top: -60px; right: -60px;
+  width: 300px; height: 300px;
+  border-radius: var(--radius-full);
+  background: rgba(255,255,255,.05);
+}
+
+.ds-hero::after {
+  content: '';
+  position: absolute;
+  bottom: -80px; right: 100px;
+  width: 200px; height: 200px;
+  border-radius: var(--radius-full);
+  background: rgba(255,255,255,.04);
+}
+
+.ds-hero-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.6);
+  margin-bottom: var(--space-4);
+}
+
+.ds-hero-label::before {
+  content: '';
+  width: 24px; height: 2px;
+  background: rgba(255,255,255,.4);
+}
+
+.ds-hero-title {
+  font-size: var(--font-size-4xl);
+  font-weight: var(--font-weight-extrabold);
+  line-height: var(--line-height-tight);
+  margin-bottom: var(--space-4);
+}
+
+.ds-hero-subtitle {
+  font-size: var(--font-size-lg);
+  color: rgba(255,255,255,.7);
+  max-width: 480px;
+  line-height: var(--line-height-relaxed);
+}
+
+.ds-hero-meta {
+  display: flex;
+  gap: var(--space-6);
+  margin-top: var(--space-8);
+}
+
+.ds-hero-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.ds-hero-meta-label {
+  font-size: var(--font-size-xs);
+  color: rgba(255,255,255,.5);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.ds-hero-meta-value {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: rgba(255,255,255,.9);
+}
+
+/* ============================================================
+   COLOR SYSTEM
+   ============================================================ */
+.color-group {
+  margin-bottom: var(--space-8);
+}
+
+.color-group-title {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-neutral-500);
+  margin-bottom: var(--space-3);
+}
+
+.color-row {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.color-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+  position: relative;
+}
+
+.color-swatch {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(0,0,0,.06);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  position: relative;
+  overflow: hidden;
+}
+
+.color-chip:hover .color-swatch {
+  transform: translateY(-2px) scale(1.06);
+  box-shadow: var(--shadow-md);
+}
+
+.color-chip-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--color-neutral-500);
+  text-align: center;
+  line-height: 1.2;
+}
+
+.color-chip-name {
+  font-size: 10px;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-neutral-700);
+  text-align: center;
+}
+
+.copy-toast {
+  position: fixed;
+  bottom: var(--space-6);
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--color-neutral-900);
+  color: white;
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-normal), transform var(--transition-normal);
+  z-index: 1000;
+}
+
+.copy-toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ============================================================
+   TYPOGRAPHY
+   ============================================================ */
+.type-scale {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.type-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-6);
+  padding: var(--space-4);
+  background: var(--color-neutral-0);
+  border: 1px solid var(--color-neutral-200);
+  border-radius: var(--radius-lg);
+}
+
+.type-meta {
+  width: 100px;
+  flex-shrink: 0;
+}
+
+.type-meta-size {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--color-primary-500);
+  font-weight: var(--font-weight-medium);
+}
+
+.type-meta-name {
+  font-size: 10px;
+  color: var(--color-neutral-400);
+  margin-top: 2px;
+}
+
+.type-sample {
+  flex: 1;
+  color: var(--color-neutral-900);
+}
+
+.type-weight-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-4);
+}
+
+.type-weight-card {
+  padding: var(--space-5);
+  background: var(--color-neutral-0);
+  border: 1px solid var(--color-neutral-200);
+  border-radius: var(--radius-lg);
+}
+
+.type-weight-sample {
+  font-size: var(--font-size-2xl);
+  color: var(--color-neutral-900);
+  line-height: 1;
+  margin-bottom: var(--space-2);
+}
+
+.type-weight-label {
+  font-size: var(--font-size-xs);
+  color: var(--color-neutral-500);
+}
+
+.type-weight-num {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--color-primary-500);
+}
+
+/* ============================================================
+   SPACING
+   ============================================================ */
+.spacing-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.spacing-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.spacing-bar-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.spacing-bar {
+  height: 24px;
+  background: var(--color-primary-500);
+  border-radius: var(--radius-sm);
+  opacity: 0.85;
+  flex-shrink: 0;
+}
+
+.spacing-meta {
+  width: 160px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.spacing-token {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--color-primary-600);
+  background: var(--color-primary-50);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+}
+
+.spacing-value {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--color-neutral-500);
+}
+
+.radius-grid {
+  display: flex;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.radius-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.radius-box {
+  width: 72px;
+  height: 72px;
+  background: var(--color-primary-100);
+  border: 2px solid var(--color-primary-400);
+  transition: background var(--transition-fast);
+}
+
+.radius-item:hover .radius-box {
+  background: var(--color-primary-200);
+}
+
+.radius-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--color-neutral-600);
+  text-align: center;
+}
+
+.radius-px {
+  font-size: 10px;
+  color: var(--color-neutral-400);
+}
+
+/* ============================================================
+   COMPONENT LIBRARY
+   ============================================================ */
+.component-canvas {
+  background: var(--color-neutral-100);
+  border: 1px solid var(--color-neutral-200);
+  border-radius: var(--radius-xl);
+  padding: var(--space-8);
+  margin-bottom: var(--space-6);
+}
+
+/* Cards */
+.demo-card {
+  background: var(--color-neutral-0);
+  border: 1px solid var(--color-neutral-200);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-5);
+  transition: box-shadow var(--transition-normal), transform var(--transition-normal);
+}
+
+.demo-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+/* Metric Card */
+.metric-card {
+  background: var(--color-neutral-0);
+  border: 1px solid var(--color-neutral-200);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-5) var(--space-6);
+  transition: box-shadow var(--transition-normal), transform var(--transition-normal);
+}
+
+.metric-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.metric-label {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-neutral-400);
+  margin-bottom: var(--space-2);
+}
+
+.metric-value {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-neutral-900);
+  line-height: 1;
+  margin-bottom: var(--space-2);
+}
+
+.metric-sub {
+  font-size: var(--font-size-xs);
+  color: var(--color-neutral-400);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.metric-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  font-weight: var(--font-weight-semibold);
+  padding: 2px 6px;
+  border-radius: var(--radius-full);
+}
+
+.metric-badge.up {
+  background: var(--color-danger-100);
+  color: var(--color-danger-600);
+}
+
+.metric-badge.down {
+  background: var(--color-success-100);
+  color: var(--color-success-600);
+}
+
+.metric-progress {
+  margin-top: var(--space-3);
+}
+
+.metric-progress-bar {
+  height: 4px;
+  background: var(--color-neutral-100);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.metric-progress-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  transition: width 1s cubic-bezier(.4,0,.2,1);
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-4);
+}
+
+/* Badge */
+.badge-row {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+.badge-dot {
+  width: 6px; height: 6px;
+  border-radius: var(--radius-full);
+}
+
+.badge--primary   { background: var(--color-primary-100);  color: var(--color-primary-700); }
+.badge--success   { background: var(--color-success-100);  color: var(--color-success-600); }
+.badge--danger    { background: var(--color-danger-100);   color: var(--color-danger-600);  }
+.badge--warning   { background: var(--color-warning-50);   color: var(--color-warning-500); }
+.badge--neutral   { background: var(--color-neutral-100);  color: var(--color-neutral-600); }
+
+.badge--primary .badge-dot   { background: var(--color-primary-500); }
+.badge--success .badge-dot   { background: var(--color-success-500); }
+.badge--danger  .badge-dot   { background: var(--color-danger-500);  }
+.badge--warning .badge-dot   { background: var(--color-warning-500); }
+.badge--neutral .badge-dot   { background: var(--color-neutral-400); }
+
+/* Tab UI */
+.tab-group {
+  border-bottom: 1px solid var(--color-neutral-200);
+  display: flex;
+  gap: 0;
+  margin-bottom: var(--space-6);
+}
+
+.tab-item {
+  padding: var(--space-3) var(--space-5);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-neutral-500);
+  cursor: pointer;
+  position: relative;
+  border: none;
+  background: none;
+  transition: color var(--transition-fast);
+  white-space: nowrap;
+  font-family: var(--font-sans);
+}
+
+.tab-item:hover {
+  color: var(--color-primary-600);
+}
+
+.tab-item.active {
+  color: var(--color-primary-600);
+  font-weight: var(--font-weight-semibold);
+}
+
+.tab-item.active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px; left: 0; right: 0;
+  height: 2px;
+  background: var(--color-primary-500);
+  border-radius: var(--radius-full) var(--radius-full) 0 0;
+}
+
+.tab-content-panel {
+  display: none;
+}
+
+.tab-content-panel.active {
+  display: block;
+}
+
+/* Table */
+.demo-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--color-neutral-0);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--color-neutral-200);
+  box-shadow: var(--shadow-xs);
+}
+
+.demo-table th {
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-neutral-500);
+  background: var(--color-neutral-50);
+  text-align: left;
+  border-bottom: 1px solid var(--color-neutral-200);
+}
+
+.demo-table th.sortable {
+  cursor: pointer;
+  user-select: none;
+  display: table-cell;
+}
+
+.demo-table th.sortable:hover { color: var(--color-primary-600); }
+
+.sort-icon {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 1px;
+  vertical-align: middle;
+  margin-left: var(--space-1);
+  opacity: .5;
+}
+
+.sort-icon span {
+  width: 0; height: 0;
+  border-left: 3px solid transparent;
+  border-right: 3px solid transparent;
+  display: block;
+}
+
+.sort-icon .asc  { border-bottom: 4px solid currentColor; }
+.sort-icon .desc { border-top:    4px solid currentColor; }
+
+.demo-table td {
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-sm);
+  color: var(--color-neutral-700);
+  border-bottom: 1px solid var(--color-neutral-100);
+}
+
+.demo-table tr:last-child td { border-bottom: none; }
+
+.demo-table tr:hover td {
+  background: var(--color-primary-50);
+}
+
+.table-country {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.table-flag { font-size: 18px; line-height: 1; }
+
+.table-country-name {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-neutral-800);
+}
+
+.table-num {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  color: var(--color-neutral-700);
+  text-align: right;
+}
+
+.table-num.danger  { color: var(--color-danger-600);  }
+.table-num.success { color: var(--color-success-600); }
+
+/* Progress Bar (horizontal) */
+.hbar-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.hbar-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.hbar-label {
+  width: 100px;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-neutral-700);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.hbar-track {
+  flex: 1;
+  height: 8px;
+  background: var(--color-neutral-100);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.hbar-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--color-primary-500);
+  transition: width 1s cubic-bezier(.4,0,.2,1);
+}
+
+.hbar-value {
+  width: 72px;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--color-neutral-500);
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* Info card (prevention card) */
+.info-card {
+  background: var(--color-neutral-0);
+  border: 1px solid var(--color-neutral-200);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  gap: var(--space-4);
+  align-items: flex-start;
+  transition: box-shadow var(--transition-normal);
+}
+
+.info-card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.info-card-icon {
+  width: 52px; height: 52px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary-50);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.info-card-title {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary-700);
+  margin-bottom: var(--space-1);
+}
+
+.info-card-desc {
+  font-size: var(--font-size-sm);
+  color: var(--color-neutral-500);
+  line-height: var(--line-height-relaxed);
+}
+
+/* Story card */
+.story-card {
+  background: var(--color-neutral-0);
+  border: 1px solid var(--color-neutral-200);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  transition: box-shadow var(--transition-normal), transform var(--transition-normal);
+  cursor: pointer;
+}
+
+.story-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateX(3px);
+}
+
+.story-thumb {
+  width: 60px; height: 60px;
+  border-radius: var(--radius-md);
+  background: var(--color-primary-100);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.story-meta {
+  font-size: var(--font-size-xs);
+  color: var(--color-neutral-400);
+  margin-bottom: var(--space-1);
+  font-weight: var(--font-weight-medium);
+}
+
+.story-title {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-neutral-800);
+  line-height: var(--line-height-snug);
+}
+
+/* Grid demo layouts */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+.three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); }
+
+/* ============================================================
+   DATA VISUALIZATION
+   ============================================================ */
+/* Chart colors palette */
+.chart-palette {
+  display: flex;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+  flex-wrap: wrap;
+}
+
+.chart-color-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.chart-swatch {
+  width: 48px; height: 48px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(0,0,0,.07);
+  position: relative;
+  overflow: hidden;
+}
+
+.chart-swatch::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,.15) 0%, transparent 60%);
+}
+
+.chart-color-label {
+  font-size: 10px;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-neutral-700);
+}
+
+.chart-color-hex {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--color-neutral-400);
+}
+
+/* Choropleth scale */
+.choropleth-scale {
+  display: flex;
+  gap: 0;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  margin-bottom: var(--space-4);
+  box-shadow: var(--shadow-xs);
+}
+
+.choropleth-step {
+  flex: 1;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: var(--font-weight-medium);
+  color: rgba(255,255,255,.8);
+  transition: flex var(--transition-normal);
+}
+
+.choropleth-step:first-child { color: var(--color-neutral-500); }
+.choropleth-step:nth-child(2) { color: var(--color-neutral-600); }
+
+.choropleth-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--font-size-xs);
+  color: var(--color-neutral-500);
+  margin-top: var(--space-2);
+}
+
+/* Mini line chart SVG demo */
+.chart-demo {
+  background: var(--color-neutral-0);
+  border: 1px solid var(--color-neutral-200);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-xs);
+}
+
+.chart-demo-title {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-neutral-800);
+  margin-bottom: var(--space-4);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.chart-legend {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.chart-legend-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-xs);
+  color: var(--color-neutral-500);
+  font-weight: var(--font-weight-medium);
+}
+
+.chart-legend-dot {
+  width: 8px; height: 8px;
+  border-radius: var(--radius-full);
+}
+
+.chart-area {
+  width: 100%;
+  height: 140px;
+  display: block;
+}
+
+/* ============================================================
+   DO / DON'T
+   ============================================================ */
+.dodont-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+
+.dodont-card {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--color-neutral-200);
+}
+
+.dodont-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.04em;
+}
+
+.dodont-header.do   { background: var(--color-success-100); color: var(--color-success-600); }
+.dodont-header.dont { background: var(--color-danger-100);  color: var(--color-danger-600);  }
+
+.dodont-header-icon {
+  width: 20px; height: 20px;
+  border-radius: var(--radius-full);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: var(--font-weight-bold);
+}
+
+.dodont-header.do   .dodont-header-icon { background: var(--color-success-500); color: white; }
+.dodont-header.dont .dodont-header-icon { background: var(--color-danger-500);  color: white; }
+
+.dodont-body {
+  padding: var(--space-4);
+  background: var(--color-neutral-0);
+}
+
+.dodont-example {
+  padding: var(--space-4);
+  background: var(--color-neutral-50);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-3);
+}
+
+.dodont-rule {
+  font-size: var(--font-size-sm);
+  color: var(--color-neutral-600);
+  line-height: var(--line-height-relaxed);
+}
+
+.dodont-rule strong {
+  color: var(--color-neutral-800);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* ============================================================
+   UTILITY
+   ============================================================ */
+.token-pill {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  background: var(--color-neutral-100);
+  color: var(--color-primary-600);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-neutral-200);
+}
+
+.divider {
+  height: 1px;
+  background: var(--color-neutral-200);
+  margin: var(--space-6) 0;
+}
+
+.label-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-neutral-500);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-neutral-200);
+  border-radius: var(--radius-full);
+  background: var(--color-neutral-0);
+  margin-bottom: var(--space-4);
+}
+
+/* Animations */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.ds-section {
+  animation: fadeUp .5s ease both;
+}
+
+/* Scrollbar */
+.ds-sidebar::-webkit-scrollbar { width: 4px; }
+.ds-sidebar::-webkit-scrollbar-track { background: transparent; }
+.ds-sidebar::-webkit-scrollbar-thumb { background: var(--color-neutral-200); border-radius: 2px; }
+
+/* Progress bar animation on load */
+@keyframes barGrow {
+  from { width: 0%; }
+}
+
+.metric-progress-fill,
+.hbar-fill {
+  animation: barGrow 1.2s cubic-bezier(.4,0,.2,1) both;
+}
+</style>
+</head>
+<body>
+
+<div class="ds-layout">
+  <!-- ========== SIDEBAR ========== -->
+  <nav class="ds-sidebar">
+    <div class="ds-sidebar-logo">
+      <div class="ds-sidebar-logo-mark">
+        <div class="ds-sidebar-logo-icon">C</div>
+        <div class="ds-sidebar-logo-text">
+          COVID-19 Dashboard
+          <span>Design System v1.0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ds-sidebar-section">Foundations</div>
+    <a href="#colors" class="active">
+      <span class="ds-nav-dot"></span>Color System
+    </a>
+    <a href="#typography">
+      <span class="ds-nav-dot"></span>Typography
+    </a>
+    <a href="#spacing">
+      <span class="ds-nav-dot"></span>Spacing &amp; Radius
+    </a>
+
+    <div class="ds-sidebar-section">Components</div>
+    <a href="#components">
+      <span class="ds-nav-dot"></span>Component Library
+    </a>
+
+    <div class="ds-sidebar-section">Data</div>
+    <a href="#dataviz">
+      <span class="ds-nav-dot"></span>Data Visualization
+    </a>
+
+    <div class="ds-sidebar-section">Guidelines</div>
+    <a href="#dodont">
+      <span class="ds-nav-dot"></span>Do / Don't
+    </a>
+  </nav>
+
+  <!-- ========== MAIN ========== -->
+  <main class="ds-main">
+
+    <!-- Hero -->
+    <div class="ds-hero">
+      <div class="ds-hero-label">Design System Documentation</div>
+      <h1 class="ds-hero-title">COVID-19 Dashboard<br>Design System</h1>
+      <p class="ds-hero-subtitle">A cohesive visual language for data-dense health monitoring interfaces — built for clarity, trust, and rapid comprehension.</p>
+      <div class="ds-hero-meta">
+        <div class="ds-hero-meta-item">
+          <span class="ds-hero-meta-label">Font</span>
+          <span class="ds-hero-meta-value">Plus Jakarta Sans</span>
+        </div>
+        <div class="ds-hero-meta-item">
+          <span class="ds-hero-meta-label">Mono</span>
+          <span class="ds-hero-meta-value">DM Mono</span>
+        </div>
+        <div class="ds-hero-meta-item">
+          <span class="ds-hero-meta-label">Base Unit</span>
+          <span class="ds-hero-meta-value">4px</span>
+        </div>
+        <div class="ds-hero-meta-item">
+          <span class="ds-hero-meta-label">Mode</span>
+          <span class="ds-hero-meta-value">Light Only</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================
+         1. COLOR SYSTEM
+         ====================================================== -->
+    <section class="ds-section" id="colors">
+      <div class="ds-section-header">
+        <span class="ds-section-number">01</span>
+        <div>
+          <h2 class="ds-section-title">Color System</h2>
+          <p class="ds-section-desc">Click any swatch to copy the hex code to your clipboard.</p>
+        </div>
+      </div>
+
+      <!-- Primary -->
+      <div class="color-group">
+        <div class="color-group-title">Primary — Indigo Blue</div>
+        <div class="color-row">
+          <div class="color-chip" onclick="copyColor('#EEF2FF','Primary 50')">
+            <div class="color-swatch" style="background:#EEF2FF"></div>
+            <div class="color-chip-name">50</div>
+            <div class="color-chip-label">#EEF2FF</div>
+          </div>
+          <div class="color-chip" onclick="copyColor('#E0E7FF','Primary 100')">
+            <div class="color-swatch" style="background:#E0E7FF"></div>
+            <div class="color-chip-name">100</div>
+            <div class="color-chip-label">#E0E7FF</div>
+          </div>
+          <div class="color-chip" onclick="copyColor('#C7D2FE','Primary 200')">
+            <div class="color-swatch" style="background:#C7D2FE"></div>
+            <div class="color-chip-name">200</div>
+            <div class="color-chip-label">#C7D2FE</div>
+          </div>
+          <div class="color-chip" onclick="copyColor('#A5B4FC','Primary 300')">
+            <div class="color-swatch" style="background:#A5B4FC"></div>
+            <div class="color-chip-name">300</div>
+            <div class="color-chip-label">#A5B4FC</div>
+          </div>
+          <div class="color-chip" onclick="copyColor('#818CF8','Primary 400')">
+            <div class="color-swatch" style="background:#818CF8"></div>
+            <div class="color-chip-name">400</div>
+            <div class="color-chip-label">#818CF8</div>
+          </div>
+          <div class="color-chip" onclick="copyColor('#4B6BDF','Primary 500')">
+            <div class="color-swatch" style="background:#4B6BDF;box-shadow:0 4px 12px rgba(75,107,223,.35)"></div>
+            <div class="color-chip-name" style="color:var(--color-primary-600);font-weight:700">500 ★</div>
+            <div class="color-chip-label">#4B6BDF</div>
+          </div>
+          <div class="color-chip" onclick="copyColor('#3B5BD9','Primary 600')">
+            <div class="color-swatch" style="background:#3B5BD9"></div>
+            <div class="color-chip-name">600</div>
+            <div class="color-chip-label">#3B5BD9</div>
+          </div>
+          <div class="color-chip" onclick="copyColor('#2C48C4','Primary 700')">
+            <div class="color-swatch" style="background:#2C48C4"></div>
+            <div class="color-chip-name">700</div>
+            <div class="color-chip-label">#2C48C4</div>
+          </div>
+          <div class="color-chip" onclick="copyColor('#1A2F8F','Primary 800')">
+            <div class="color-swatch" style="background:#1A2F8F"></div>
+            <div class="color-chip-name">800</div>
+            <div class="color-chip-label">#1A2F8F</div>
+          </div>
+          <div class="color-chip" onclick="copyColor('#1A2340','Primary 900')">
+            <div class="color-swatch" style="background:#1A2340"></div>
+            <div class="color-chip-name">900</div>
+            <div class="color-chip-label">#1A2340</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Semantic -->
+      <div class="color-group">
+        <div class="color-group-title">Semantic — Status Colors</div>
+        <div class="color-row">
+          <!-- Success -->
+          <div class="color-chip" onclick="copyColor('#F0FDF4','Success 50')">
+            <div class="color-swatch" style="background:#F0FDF4"></div>
+            <div class="color-chip-name">Success 50</div>
+            <div class="color-chip-label">#F0FDF4</div>
+          </div>
+          <div class="color-chip" onclick="copyColor('#22C55E','Success 500')">
+            <div class="color-swatch" style="background:#22C55E;box-shadow:0 4px 12px rgba(34,197,94,.35)"></div>
+            <div class="color-chip-name" style="color:#16A34A;font-weight:700">Success 500</div>
+            <div class="color-chip-label">#22C55E</div>
+          </div>
+          <div class="color-chip" onclick="copyColor('#16A34A','Success 600')">
+            <div class="color-swatch" style="background:#16A34A"></div>
+            <div class="color-chip-name">Success 600</div>
+            <div class="color-chip-label">#16A34A</div>
+          </div>
+          <div style="width:1px;background:var(--color-neutral-200);margin:0 var(--space-2)"></div>
+          <!-- Danger -->
+          <div class="color-chip" onclick="copyColor('#FFF1F2','Danger 50')">
+            <div class="color-swatch" style="background:#FFF1F2"></div>
+            <div class="color-chip-name">Danger 50</div>
+            <div class="color-chip-label">#FFF1F2</div>
+          </div>
+          <div class="color-chip" onclick="copyColor('#EF4444','Danger 500')">
+            <div class="color-swatch" style="background:#EF4444;box-shadow:0 4px 12px rgba(239,68,68,.35)"></div>
+            <div class="color-chip-name" style="color:#DC2626;font-weight:700">Danger 500</div>
+            <div class="color-chip-label">#EF4444</div>
+          </div>
+          <div class="color-chip" onclick="copyColor('#DC2626','Danger 600')">
+            <div class="color-swatch" style="background:#DC2626"></div>
+            <div class="color-chip-name">Danger 600</div>
+            <div class="color-chip-label">#DC2626</div>
+          </div>
+          <div style="width:1px;background:var(--color-neutral-200);margin:0 var(--space-2)"></div>
+          <!-- Warning -->
+          <div class="color-chip" onclick="copyColor('#F59E0B','Warning 500')">
+            <div class="color-swatch" style="background:#F59E0B;box-shadow:0 4px 12px rgba(245,158,11,.35)"></div>
+            <div class="color-chip-name" style="color:#D97706;font-weight:700">Warning 500</div>
+            <div class="color-chip-label">#F59E0B</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Neutral -->
+      <div class="color-group">
+        <div class="color-group-title">Neutral — Slate</div>
+        <div class="color-row">
+          <div class="color-chip" onclick="copyColor('#FFFFFF','White')">
+            <div class="color-swatch" style="background:#FFFFFF;border:1px solid #e2e8f0"></div>
+            <div class="color-chip-name">White</div>
+            <div class="color-chip-label">#FFFFFF</div>
+          </div>
+          <div class="color-chip" onclick="copyColor('#F8FAFC','Neutral 50')">
+            <div class="color-swatch" style="background:#F8FAFC;border:1px solid #e2e8f0"></div>
+            <div class="color-chip-name">50</div>
+            <div class="color-chip-label">#F8FAFC</div>
+          </div>
+          <div class="color-chip" onclick="copyColor('#F1F5F9','Neutral 100')">
+            <div class="color-swatch" style="background:#F1F5F9"></div>
+            <div class="color-chip-name">100</div>
+            <div class="color-chip-label">#F1F5F9</div>
+          </div>
+          <div class="color-chip" onclick="copyColor('#E2E8F0','Neutral 200')">
+            <div class="color-swatch" style="background:#E2E8F0"></div>
+            <div class="color-chip-name">200</div>
+            <div class="color-chip-label">#E2E8F0</div>
+          </div>
+          <div class="color-chip" onclick="copyColor('#94A3B8','Neutral 400')">
+            <div class="color-swatch" style="background:#94A3B8"></div>
+            <div class="color-chip-name">400</div>
+            <div class="color-chip-label">#94A3B8</div>
+          </div>
+          <div class="color-chip" onclick="copyColor('#64748B','Neutral 500')">
+            <div class="color-swatch" style="background:#64748B"></div>
+            <div class="color-chip-name">500</div>
+            <div class="color-chip-label">#64748B</div>
+          </div>
+          <div class="color-chip" onclick="copyColor('#334155','Neutral 700')">
+            <div class="color-swatch" style="background:#334155"></div>
+            <div class="color-chip-name">700</div>
+            <div class="color-chip-label">#334155</div>
+          </div>
+          <div class="color-chip" onclick="copyColor('#1E293B','Neutral 800')">
+            <div class="color-swatch" style="background:#1E293B"></div>
+            <div class="color-chip-name">800</div>
+            <div class="color-chip-label">#1E293B</div>
+          </div>
+          <div class="color-chip" onclick="copyColor('#0F172A','Neutral 900')">
+            <div class="color-swatch" style="background:#0F172A"></div>
+            <div class="color-chip-name">900</div>
+            <div class="color-chip-label">#0F172A</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================
+         2. TYPOGRAPHY
+         ====================================================== -->
+    <section class="ds-section" id="typography">
+      <div class="ds-section-header">
+        <span class="ds-section-number">02</span>
+        <div>
+          <h2 class="ds-section-title">Typography</h2>
+          <p class="ds-section-desc">Plus Jakarta Sans for UI copy. DM Mono for all numeric data and code tokens.</p>
+        </div>
+      </div>
+
+      <div class="ds-subsection">
+        <div class="ds-subsection-title">Type Scale</div>
+        <div class="type-scale">
+          <div class="type-row">
+            <div class="type-meta">
+              <div class="type-meta-size">48px / 5xl</div>
+              <div class="type-meta-name">Display</div>
+            </div>
+            <div class="type-sample" style="font-size:2.5rem;font-weight:800;line-height:1.1;color:#1A2340">Dashboard Overview</div>
+          </div>
+          <div class="type-row">
+            <div class="type-meta">
+              <div class="type-meta-size">36px / 4xl</div>
+              <div class="type-meta-name">Heading 1</div>
+            </div>
+            <div class="type-sample" style="font-size:2.25rem;font-weight:700;line-height:1.2">Global Statistics</div>
+          </div>
+          <div class="type-row">
+            <div class="type-meta">
+              <div class="type-meta-size">30px / 3xl</div>
+              <div class="type-meta-name">Heading 2</div>
+            </div>
+            <div class="type-sample" style="font-size:1.875rem;font-weight:700;line-height:1.2">Active Cases Today</div>
+          </div>
+          <div class="type-row">
+            <div class="type-meta">
+              <div class="type-meta-size">24px / 2xl</div>
+              <div class="type-meta-name">Heading 3</div>
+            </div>
+            <div class="type-sample" style="font-size:1.5rem;font-weight:600;line-height:1.3">Country Breakdown</div>
+          </div>
+          <div class="type-row">
+            <div class="type-meta">
+              <div class="type-meta-size">18px / lg</div>
+              <div class="type-meta-name">Subtitle</div>
+            </div>
+            <div class="type-sample" style="font-size:1.125rem;font-weight:600;color:#4B6BDF">Infection Rate by Region</div>
+          </div>
+          <div class="type-row">
+            <div class="type-meta">
+              <div class="type-meta-size">16px / base</div>
+              <div class="type-meta-name">Body</div>
+            </div>
+            <div class="type-sample" style="color:#334155;line-height:1.6">Wash your hands frequently, avoid touching your face, and maintain social distancing to reduce transmission risk.</div>
+          </div>
+          <div class="type-row">
+            <div class="type-meta">
+              <div class="type-meta-size">14px / sm</div>
+              <div class="type-meta-name">Small</div>
+            </div>
+            <div class="type-sample" style="font-size:.875rem;color:#64748B;line-height:1.6">Data sourced from WHO daily reports. Last updated 2 hours ago.</div>
+          </div>
+          <div class="type-row">
+            <div class="type-meta">
+              <div class="type-meta-size">12px / xs</div>
+              <div class="type-meta-name">Caption</div>
+            </div>
+            <div class="type-sample" style="font-size:.75rem;color:#94A3B8;font-weight:500;letter-spacing:.04em;text-transform:uppercase">TOTAL CASES · WORLDWIDE</div>
+          </div>
+          <div class="type-row">
+            <div class="type-meta">
+              <div class="type-meta-size">30px / mono</div>
+              <div class="type-meta-name">Data Value</div>
+            </div>
+            <div class="type-sample" style="font-family:'DM Mono',monospace;font-size:1.875rem;font-weight:700;color:#1A2340">1,284,930</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ds-subsection">
+        <div class="ds-subsection-title">Font Weights</div>
+        <div class="type-weight-grid">
+          <div class="type-weight-card">
+            <div class="type-weight-sample" style="font-weight:300">Ag</div>
+            <div class="type-weight-label">Light</div>
+            <div class="type-weight-num">300</div>
+          </div>
+          <div class="type-weight-card">
+            <div class="type-weight-sample" style="font-weight:400">Ag</div>
+            <div class="type-weight-label">Regular</div>
+            <div class="type-weight-num">400</div>
+          </div>
+          <div class="type-weight-card">
+            <div class="type-weight-sample" style="font-weight:500">Ag</div>
+            <div class="type-weight-label">Medium</div>
+            <div class="type-weight-num">500</div>
+          </div>
+          <div class="type-weight-card">
+            <div class="type-weight-sample" style="font-weight:600">Ag</div>
+            <div class="type-weight-label">Semibold</div>
+            <div class="type-weight-num">600</div>
+          </div>
+          <div class="type-weight-card">
+            <div class="type-weight-sample" style="font-weight:700">Ag</div>
+            <div class="type-weight-label">Bold</div>
+            <div class="type-weight-num">700</div>
+          </div>
+          <div class="type-weight-card">
+            <div class="type-weight-sample" style="font-weight:800">Ag</div>
+            <div class="type-weight-label">Extrabold</div>
+            <div class="type-weight-num">800</div>
+          </div>
+          <div class="type-weight-card" style="background:var(--color-neutral-900)">
+            <div class="type-weight-sample" style="font-family:'DM Mono',monospace;font-weight:400;color:white">12</div>
+            <div class="type-weight-label" style="color:var(--color-neutral-400)">DM Mono</div>
+            <div class="type-weight-num">400</div>
+          </div>
+          <div class="type-weight-card" style="background:var(--color-neutral-900)">
+            <div class="type-weight-sample" style="font-family:'DM Mono',monospace;font-weight:500;color:#4B6BDF">1M</div>
+            <div class="type-weight-label" style="color:var(--color-neutral-400)">DM Mono Med</div>
+            <div class="type-weight-num">500</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================
+         3. SPACING & BORDER RADIUS
+         ====================================================== -->
+    <section class="ds-section" id="spacing">
+      <div class="ds-section-header">
+        <span class="ds-section-number">03</span>
+        <div>
+          <h2 class="ds-section-title">Spacing &amp; Border Radius</h2>
+          <p class="ds-section-desc">Base unit is 4px. All spacing values are multiples of this base.</p>
+        </div>
+      </div>
+
+      <div class="ds-subsection">
+        <div class="ds-subsection-title">Spacing Scale</div>
+        <div class="spacing-grid">
+          <div class="spacing-row">
+            <div class="spacing-meta">
+              <span class="spacing-token">--space-1</span>
+              <span class="spacing-value">4px</span>
+            </div>
+            <div class="spacing-bar-wrap">
+              <div class="spacing-bar" style="width:4px"></div>
+            </div>
+          </div>
+          <div class="spacing-row">
+            <div class="spacing-meta">
+              <span class="spacing-token">--space-2</span>
+              <span class="spacing-value">8px</span>
+            </div>
+            <div class="spacing-bar-wrap">
+              <div class="spacing-bar" style="width:8px"></div>
+            </div>
+          </div>
+          <div class="spacing-row">
+            <div class="spacing-meta">
+              <span class="spacing-token">--space-3</span>
+              <span class="spacing-value">12px</span>
+            </div>
+            <div class="spacing-bar-wrap">
+              <div class="spacing-bar" style="width:12px"></div>
+            </div>
+          </div>
+          <div class="spacing-row">
+            <div class="spacing-meta">
+              <span class="spacing-token">--space-4</span>
+              <span class="spacing-value">16px</span>
+            </div>
+            <div class="spacing-bar-wrap">
+              <div class="spacing-bar" style="width:16px"></div>
+            </div>
+          </div>
+          <div class="spacing-row">
+            <div class="spacing-meta">
+              <span class="spacing-token">--space-5</span>
+              <span class="spacing-value">20px</span>
+            </div>
+            <div class="spacing-bar-wrap">
+              <div class="spacing-bar" style="width:20px"></div>
+            </div>
+          </div>
+          <div class="spacing-row">
+            <div class="spacing-meta">
+              <span class="spacing-token">--space-6</span>
+              <span class="spacing-value">24px</span>
+            </div>
+            <div class="spacing-bar-wrap">
+              <div class="spacing-bar" style="width:24px"></div>
+            </div>
+          </div>
+          <div class="spacing-row">
+            <div class="spacing-meta">
+              <span class="spacing-token">--space-8</span>
+              <span class="spacing-value">32px</span>
+            </div>
+            <div class="spacing-bar-wrap">
+              <div class="spacing-bar" style="width:32px"></div>
+            </div>
+          </div>
+          <div class="spacing-row">
+            <div class="spacing-meta">
+              <span class="spacing-token">--space-10</span>
+              <span class="spacing-value">40px</span>
+            </div>
+            <div class="spacing-bar-wrap">
+              <div class="spacing-bar" style="width:40px"></div>
+            </div>
+          </div>
+          <div class="spacing-row">
+            <div class="spacing-meta">
+              <span class="spacing-token">--space-12</span>
+              <span class="spacing-value">48px</span>
+            </div>
+            <div class="spacing-bar-wrap">
+              <div class="spacing-bar" style="width:48px"></div>
+            </div>
+          </div>
+          <div class="spacing-row">
+            <div class="spacing-meta">
+              <span class="spacing-token">--space-16</span>
+              <span class="spacing-value">64px</span>
+            </div>
+            <div class="spacing-bar-wrap">
+              <div class="spacing-bar" style="width:64px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ds-subsection">
+        <div class="ds-subsection-title">Border Radius Scale</div>
+        <div class="radius-grid">
+          <div class="radius-item">
+            <div class="radius-box" style="border-radius:4px"></div>
+            <div class="radius-label">--radius-sm</div>
+            <div class="radius-px">4px</div>
+          </div>
+          <div class="radius-item">
+            <div class="radius-box" style="border-radius:8px"></div>
+            <div class="radius-label">--radius-md</div>
+            <div class="radius-px">8px</div>
+          </div>
+          <div class="radius-item">
+            <div class="radius-box" style="border-radius:12px"></div>
+            <div class="radius-label">--radius-lg</div>
+            <div class="radius-px">12px — Cards</div>
+          </div>
+          <div class="radius-item">
+            <div class="radius-box" style="border-radius:16px"></div>
+            <div class="radius-label">--radius-xl</div>
+            <div class="radius-px">16px — Panels</div>
+          </div>
+          <div class="radius-item">
+            <div class="radius-box" style="border-radius:20px"></div>
+            <div class="radius-label">--radius-2xl</div>
+            <div class="radius-px">20px</div>
+          </div>
+          <div class="radius-item">
+            <div class="radius-box" style="border-radius:9999px;width:72px;height:36px"></div>
+            <div class="radius-label">--radius-full</div>
+            <div class="radius-px">9999px — Pills</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================
+         4. COMPONENT LIBRARY
+         ====================================================== -->
+    <section class="ds-section" id="components">
+      <div class="ds-section-header">
+        <span class="ds-section-number">04</span>
+        <div>
+          <h2 class="ds-section-title">Component Library</h2>
+          <p class="ds-section-desc">Hover over components to see interaction states. All components use CSS variable tokens.</p>
+        </div>
+      </div>
+
+      <!-- Metric Cards -->
+      <div class="ds-subsection">
+        <div class="ds-subsection-title">Metric Cards</div>
+        <div class="component-canvas">
+          <div class="metric-grid">
+            <div class="metric-card">
+              <div class="metric-label">Infected</div>
+              <div class="metric-value" style="color:var(--color-primary-700)">5.28M</div>
+              <div class="metric-sub">
+                <span class="metric-badge up">▲ 2.4%</span>
+                <span>vs. yesterday</span>
+              </div>
+              <div class="metric-progress">
+                <div class="metric-progress-bar">
+                  <div class="metric-progress-fill" style="width:72%;background:var(--color-primary-500)"></div>
+                </div>
+              </div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Recovered</div>
+              <div class="metric-value" style="color:var(--color-success-600)">4.01M</div>
+              <div class="metric-sub">
+                <span class="metric-badge down">▼ 0.8%</span>
+                <span>recovery rate</span>
+              </div>
+              <div class="metric-progress">
+                <div class="metric-progress-bar">
+                  <div class="metric-progress-fill" style="width:58%;background:var(--color-success-500)"></div>
+                </div>
+              </div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Deaths</div>
+              <div class="metric-value" style="color:var(--color-danger-600)">341K</div>
+              <div class="metric-sub">
+                <span class="metric-badge up">▲ 0.3%</span>
+                <span>fatality rate</span>
+              </div>
+              <div class="metric-progress">
+                <div class="metric-progress-bar">
+                  <div class="metric-progress-fill" style="width:18%;background:var(--color-danger-500)"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Badges -->
+      <div class="ds-subsection">
+        <div class="ds-subsection-title">Badges</div>
+        <div class="component-canvas">
+          <div class="badge-row">
+            <span class="badge badge--primary"><span class="badge-dot"></span>Active</span>
+            <span class="badge badge--success"><span class="badge-dot"></span>Recovered</span>
+            <span class="badge badge--danger"><span class="badge-dot"></span>Critical</span>
+            <span class="badge badge--warning"><span class="badge-dot"></span>Monitoring</span>
+            <span class="badge badge--neutral"><span class="badge-dot"></span>No Data</span>
+            <span class="badge badge--primary" style="background:var(--color-primary-500);color:white">Infected</span>
+            <span class="badge badge--success" style="background:var(--color-success-500);color:white">Recovered</span>
+            <span class="badge badge--danger" style="background:var(--color-danger-500);color:white">Deaths</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab UI -->
+      <div class="ds-subsection">
+        <div class="ds-subsection-title">Tab Navigation</div>
+        <div class="component-canvas">
+          <div class="tab-group" id="demoTabs">
+            <button class="tab-item active" data-tab="overview">Overview</button>
+            <button class="tab-item" data-tab="tracker">Tracker</button>
+            <button class="tab-item" data-tab="prevention">Prevention</button>
+            <button class="tab-item" data-tab="news">Latest News</button>
+          </div>
+          <div id="tab-overview" class="tab-content-panel active">
+            <p style="font-size:var(--font-size-sm);color:var(--color-neutral-500)">Overview panel: Shows global summary metrics and trend charts.</p>
+          </div>
+          <div id="tab-tracker" class="tab-content-panel">
+            <p style="font-size:var(--font-size-sm);color:var(--color-neutral-500)">Tracker panel: Interactive choropleth map with country-level data.</p>
+          </div>
+          <div id="tab-prevention" class="tab-content-panel">
+            <p style="font-size:var(--font-size-sm);color:var(--color-neutral-500)">Prevention panel: Guidelines and illustrated prevention tips.</p>
+          </div>
+          <div id="tab-news" class="tab-content-panel">
+            <p style="font-size:var(--font-size-sm);color:var(--color-neutral-500)">News panel: Curated top stories with thumbnails.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="ds-subsection">
+        <div class="ds-subsection-title">Country Table</div>
+        <div class="component-canvas">
+          <table class="demo-table">
+            <thead>
+              <tr>
+                <th>Country</th>
+                <th class="sortable">Infected <span class="sort-icon"><span class="asc"></span><span class="desc"></span></span></th>
+                <th class="sortable">Recovered <span class="sort-icon"><span class="asc"></span><span class="desc"></span></span></th>
+                <th class="sortable">Deaths <span class="sort-icon"><span class="asc"></span><span class="desc"></span></span></th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><div class="table-country"><span class="table-flag">🇺🇸</span><span class="table-country-name">United States</span></div></td>
+                <td class="table-num">1,847,290</td>
+                <td class="table-num success">821,400</td>
+                <td class="table-num danger">107,230</td>
+                <td><span class="badge badge--danger"><span class="badge-dot"></span>Critical</span></td>
+              </tr>
+              <tr>
+                <td><div class="table-country"><span class="table-flag">🇧🇷</span><span class="table-country-name">Brazil</span></div></td>
+                <td class="table-num">514,229</td>
+                <td class="table-num success">207,460</td>
+                <td class="table-num danger">29,314</td>
+                <td><span class="badge badge--danger"><span class="badge-dot"></span>Critical</span></td>
+              </tr>
+              <tr>
+                <td><div class="table-country"><span class="table-flag">🇷🇺</span><span class="table-country-name">Russia</span></div></td>
+                <td class="table-num">396,575</td>
+                <td class="table-num success">163,904</td>
+                <td class="table-num danger">4,555</td>
+                <td><span class="badge badge--warning"><span class="badge-dot"></span>Monitoring</span></td>
+              </tr>
+              <tr>
+                <td><div class="table-country"><span class="table-flag">🇬🇧</span><span class="table-country-name">United Kingdom</span></div></td>
+                <td class="table-num">271,222</td>
+                <td class="table-num success">1,470</td>
+                <td class="table-num danger">38,161</td>
+                <td><span class="badge badge--warning"><span class="badge-dot"></span>Monitoring</span></td>
+              </tr>
+              <tr>
+                <td><div class="table-country"><span class="table-flag">🇩🇪</span><span class="table-country-name">Germany</span></div></td>
+                <td class="table-num">182,028</td>
+                <td class="table-num success">164,300</td>
+                <td class="table-num danger">8,522</td>
+                <td><span class="badge badge--success"><span class="badge-dot"></span>Recovering</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Horizontal Bar Chart (Most Affected) -->
+      <div class="ds-subsection">
+        <div class="ds-subsection-title">Horizontal Bar Chart — Most Affected Countries</div>
+        <div class="component-canvas">
+          <div class="demo-card">
+            <div style="font-size:var(--font-size-sm);font-weight:var(--font-weight-semibold);color:var(--color-neutral-700);margin-bottom:var(--space-5)">Most Affected Countries</div>
+            <div class="hbar-wrap">
+              <div class="hbar-row">
+                <div class="hbar-label"><span class="table-flag">🇺🇸</span>USA</div>
+                <div class="hbar-track"><div class="hbar-fill" style="width:100%;background:var(--color-primary-500)"></div></div>
+                <div class="hbar-value">1,847,290</div>
+              </div>
+              <div class="hbar-row">
+                <div class="hbar-label"><span class="table-flag">🇧🇷</span>Brazil</div>
+                <div class="hbar-track"><div class="hbar-fill" style="width:28%;background:var(--color-primary-400)"></div></div>
+                <div class="hbar-value">514,229</div>
+              </div>
+              <div class="hbar-row">
+                <div class="hbar-label"><span class="table-flag">🇷🇺</span>Russia</div>
+                <div class="hbar-track"><div class="hbar-fill" style="width:21%;background:var(--color-primary-400)"></div></div>
+                <div class="hbar-value">396,575</div>
+              </div>
+              <div class="hbar-row">
+                <div class="hbar-label"><span class="table-flag">🇬🇧</span>UK</div>
+                <div class="hbar-track"><div class="hbar-fill" style="width:15%;background:var(--color-primary-300)"></div></div>
+                <div class="hbar-value">271,222</div>
+              </div>
+              <div class="hbar-row">
+                <div class="hbar-label"><span class="table-flag">🇩🇪</span>Germany</div>
+                <div class="hbar-track"><div class="hbar-fill" style="width:10%;background:var(--color-primary-300)"></div></div>
+                <div class="hbar-value">182,028</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Info Cards (Prevention) -->
+      <div class="ds-subsection">
+        <div class="ds-subsection-title">Prevention Info Cards</div>
+        <div class="component-canvas">
+          <div class="two-col">
+            <div class="info-card">
+              <div class="info-card-icon">🧼</div>
+              <div>
+                <div class="info-card-title">Wash Your Hands</div>
+                <div class="info-card-desc">Use soap and water for at least 20 seconds, especially after being in a public place or blowing your nose.</div>
+              </div>
+            </div>
+            <div class="info-card">
+              <div class="info-card-icon">😷</div>
+              <div>
+                <div class="info-card-title">Wear a Mask</div>
+                <div class="info-card-desc">Cover your nose and mouth with a mask when around others to reduce the spread of respiratory droplets.</div>
+              </div>
+            </div>
+            <div class="info-card">
+              <div class="info-card-icon">📏</div>
+              <div>
+                <div class="info-card-title">Social Distancing</div>
+                <div class="info-card-desc">Keep at least 6 feet (2 metres) distance from people who are not from your household.</div>
+              </div>
+            </div>
+            <div class="info-card">
+              <div class="info-card-icon">🏠</div>
+              <div>
+                <div class="info-card-title">Stay Home if Sick</div>
+                <div class="info-card-desc">Isolate yourself immediately if you experience symptoms. Contact a healthcare provider for guidance.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Story Cards -->
+      <div class="ds-subsection">
+        <div class="ds-subsection-title">Top Stories Cards</div>
+        <div class="component-canvas">
+          <div style="display:flex;flex-direction:column;gap:var(--space-3)">
+            <div class="story-card">
+              <div class="story-thumb">📰</div>
+              <div>
+                <div class="story-meta">WHO · 2 hours ago</div>
+                <div class="story-title">WHO reports significant decline in new cases across Southeast Asia as vaccination drives accelerate</div>
+              </div>
+            </div>
+            <div class="story-card">
+              <div class="story-thumb">💉</div>
+              <div>
+                <div class="story-meta">Reuters · 5 hours ago</div>
+                <div class="story-title">Moderna vaccine shows 94.1% efficacy in Phase 3 trial, FDA emergency authorization expected soon</div>
+              </div>
+            </div>
+            <div class="story-card">
+              <div class="story-thumb">🔬</div>
+              <div>
+                <div class="story-meta">Nature · 8 hours ago</div>
+                <div class="story-title">New variant detected in South Africa raises concerns over potential immune evasion properties</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================
+         5. DATA VISUALIZATION
+         ====================================================== -->
+    <section class="ds-section" id="dataviz">
+      <div class="ds-section-header">
+        <span class="ds-section-number">05</span>
+        <div>
+          <h2 class="ds-section-title">Data Visualization</h2>
+          <p class="ds-section-desc">Consistent color encoding across all chart types. Infected = Blue, Recovered = Green, Deaths = Red.</p>
+        </div>
+      </div>
+
+      <!-- Chart Colors -->
+      <div class="ds-subsection">
+        <div class="ds-subsection-title">Chart Color Palette</div>
+        <div class="chart-palette">
+          <div class="chart-color-item">
+            <div class="chart-swatch" style="background:#4B6BDF"></div>
+            <div class="chart-color-label">Infected</div>
+            <div class="chart-color-hex">#4B6BDF</div>
+          </div>
+          <div class="chart-color-item">
+            <div class="chart-swatch" style="background:#22C55E"></div>
+            <div class="chart-color-label">Recovered</div>
+            <div class="chart-color-hex">#22C55E</div>
+          </div>
+          <div class="chart-color-item">
+            <div class="chart-swatch" style="background:#EF4444"></div>
+            <div class="chart-color-label">Deaths</div>
+            <div class="chart-color-hex">#EF4444</div>
+          </div>
+          <div class="chart-color-item">
+            <div class="chart-swatch" style="background:#F59E0B"></div>
+            <div class="chart-color-label">Active</div>
+            <div class="chart-color-hex">#F59E0B</div>
+          </div>
+          <div class="chart-color-item">
+            <div class="chart-swatch" style="background:#A5B4FC"></div>
+            <div class="chart-color-label">Infected (light)</div>
+            <div class="chart-color-hex">#A5B4FC</div>
+          </div>
+          <div class="chart-color-item">
+            <div class="chart-swatch" style="background:#4ADE80"></div>
+            <div class="chart-color-label">Recovered (light)</div>
+            <div class="chart-color-hex">#4ADE80</div>
+          </div>
+          <div class="chart-color-item">
+            <div class="chart-swatch" style="background:#FB7185"></div>
+            <div class="chart-color-label">Deaths (light)</div>
+            <div class="chart-color-hex">#FB7185</div>
+          </div>
+          <div class="chart-color-item">
+            <div class="chart-swatch" style="background:#94A3B8"></div>
+            <div class="chart-color-label">Grid Lines</div>
+            <div class="chart-color-hex">#94A3B8</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Choropleth Map Scale -->
+      <div class="ds-subsection">
+        <div class="ds-subsection-title">Choropleth Map Color Scale (Blue Gradient)</div>
+        <div class="choropleth-scale">
+          <div class="choropleth-step" style="background:#EFF6FF;color:#94A3B8">0</div>
+          <div class="choropleth-step" style="background:#BFDBFE;color:#475569">1K</div>
+          <div class="choropleth-step" style="background:#93C5FD;color:#334155">10K</div>
+          <div class="choropleth-step" style="background:#60A5FA;color:rgba(255,255,255,.8)">50K</div>
+          <div class="choropleth-step" style="background:#3B82F6;color:white">100K</div>
+          <div class="choropleth-step" style="background:#2563EB;color:white">250K</div>
+          <div class="choropleth-step" style="background:#1D4ED8;color:white">500K</div>
+          <div class="choropleth-step" style="background:#1E3A8A;color:white">1M+</div>
+        </div>
+        <div class="choropleth-labels">
+          <span>No cases</span>
+          <span style="color:var(--color-primary-500);font-weight:500">Case density</span>
+          <span>Highest density</span>
+        </div>
+      </div>
+
+      <!-- Line Chart Demo -->
+      <div class="ds-subsection">
+        <div class="ds-subsection-title">Line Chart — Area Fill Style</div>
+        <div class="chart-demo">
+          <div class="chart-demo-title">
+            <span>Case Trend (30 Days)</span>
+            <div class="chart-legend">
+              <div class="chart-legend-item"><div class="chart-legend-dot" style="background:#4B6BDF"></div>Infected</div>
+              <div class="chart-legend-item"><div class="chart-legend-dot" style="background:#22C55E"></div>Recovered</div>
+              <div class="chart-legend-item"><div class="chart-legend-dot" style="background:#EF4444"></div>Deaths</div>
+            </div>
+          </div>
+          <svg class="chart-area" viewBox="0 0 600 140" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="gradBlue" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#4B6BDF" stop-opacity="0.25"/>
+                <stop offset="100%" stop-color="#4B6BDF" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="gradGreen" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#22C55E" stop-opacity="0.2"/>
+                <stop offset="100%" stop-color="#22C55E" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="gradRed" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#EF4444" stop-opacity="0.2"/>
+                <stop offset="100%" stop-color="#EF4444" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <!-- Grid lines -->
+            <line x1="0" y1="35" x2="600" y2="35" stroke="#E2E8F0" stroke-width="1"/>
+            <line x1="0" y1="70" x2="600" y2="70" stroke="#E2E8F0" stroke-width="1"/>
+            <line x1="0" y1="105" x2="600" y2="105" stroke="#E2E8F0" stroke-width="1"/>
+            <!-- Infected Area -->
+            <path d="M0,110 C30,100 60,85 100,70 C140,55 170,45 210,38 C250,32 280,28 320,25 C360,22 390,24 430,20 C470,16 510,12 560,10 L600,8 L600,140 L0,140 Z" fill="url(#gradBlue)"/>
+            <path d="M0,110 C30,100 60,85 100,70 C140,55 170,45 210,38 C250,32 280,28 320,25 C360,22 390,24 430,20 C470,16 510,12 560,10 L600,8" fill="none" stroke="#4B6BDF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+            <!-- Recovered Area -->
+            <path d="M0,125 C30,120 60,112 100,105 C140,98 170,90 210,85 C250,80 280,77 320,75 C360,73 390,72 430,70 C470,68 510,65 560,62 L600,60 L600,140 L0,140 Z" fill="url(#gradGreen)"/>
+            <path d="M0,125 C30,120 60,112 100,105 C140,98 170,90 210,85 C250,80 280,77 320,75 C360,73 390,72 430,70 C470,68 510,65 560,62 L600,60" fill="none" stroke="#22C55E" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+            <!-- Deaths Area -->
+            <path d="M0,133 C30,131 60,129 100,127 C140,125 170,124 210,122 C250,121 280,120 320,119 C360,118 390,118 430,117 C470,116 510,115 560,114 L600,113 L600,140 L0,140 Z" fill="url(#gradRed)"/>
+            <path d="M0,133 C30,131 60,129 100,127 C140,125 170,124 210,122 C250,121 280,120 320,119 C360,118 390,118 430,117 C470,116 510,115 560,114 L600,113" fill="none" stroke="#EF4444" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================
+         6. DO / DON'T
+         ====================================================== -->
+    <section class="ds-section" id="dodont">
+      <div class="ds-section-header">
+        <span class="ds-section-number">06</span>
+        <div>
+          <h2 class="ds-section-title">Do / Don't</h2>
+          <p class="ds-section-desc">Core design principles for maintaining visual consistency and usability across the dashboard.</p>
+        </div>
+      </div>
+
+      <!-- Principle 1 -->
+      <div class="ds-subsection">
+        <div class="label-tag">Principle 01 — Color Semantics</div>
+        <div class="dodont-grid">
+          <div class="dodont-card">
+            <div class="dodont-header do">
+              <div class="dodont-header-icon">✓</div>
+              DO
+            </div>
+            <div class="dodont-body">
+              <div class="dodont-example">
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <span class="badge badge--primary" style="background:#4B6BDF;color:white"><span class="badge-dot" style="background:white"></span>Infected</span>
+                  <span class="badge badge--success" style="background:#22C55E;color:white"><span class="badge-dot" style="background:white"></span>Recovered</span>
+                  <span class="badge badge--danger" style="background:#EF4444;color:white"><span class="badge-dot" style="background:white"></span>Deaths</span>
+                </div>
+              </div>
+              <p class="dodont-rule">Use <strong>consistent color-to-meaning mapping</strong> across all views. Blue = infected, Green = recovered, Red = deaths — always, without exception.</p>
+            </div>
+          </div>
+          <div class="dodont-card">
+            <div class="dodont-header dont">
+              <div class="dodont-header-icon">✕</div>
+              DON'T
+            </div>
+            <div class="dodont-body">
+              <div class="dodont-example">
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <span class="badge" style="background:#F59E0B;color:white">Infected</span>
+                  <span class="badge" style="background:#4B6BDF;color:white">Recovered</span>
+                  <span class="badge" style="background:#22C55E;color:white">Deaths</span>
+                </div>
+              </div>
+              <p class="dodont-rule">Never <strong>reassign semantic colors</strong> for decorative purposes. Swapping death to green or infected to orange destroys the user's mental model instantly.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Principle 2 -->
+      <div class="ds-subsection">
+        <div class="label-tag">Principle 02 — Data Hierarchy</div>
+        <div class="dodont-grid">
+          <div class="dodont-card">
+            <div class="dodont-header do">
+              <div class="dodont-header-icon">✓</div>
+              DO
+            </div>
+            <div class="dodont-body">
+              <div class="dodont-example">
+                <div style="background:white;border-radius:8px;padding:12px;border:1px solid #E2E8F0">
+                  <div style="font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#94A3B8;margin-bottom:4px">TOTAL INFECTED</div>
+                  <div style="font-family:'DM Mono',monospace;font-size:24px;font-weight:700;color:#1A2340;line-height:1;margin-bottom:4px">5,283,740</div>
+                  <div style="font-size:11px;color:#64748B">▲ 2.4% from yesterday</div>
+                </div>
+              </div>
+              <p class="dodont-rule">Use <strong>clear 3-level hierarchy</strong>: Label (uppercase, muted) → Value (large mono, bold) → Context (small, secondary). Every metric card must follow this pattern.</p>
+            </div>
+          </div>
+          <div class="dodont-card">
+            <div class="dodont-header dont">
+              <div class="dodont-header-icon">✕</div>
+              DON'T
+            </div>
+            <div class="dodont-body">
+              <div class="dodont-example">
+                <div style="background:white;border-radius:8px;padding:12px;border:1px solid #E2E8F0">
+                  <div style="font-size:14px;font-weight:400;color:#64748B;margin-bottom:4px">Total Infected: 5,283,740</div>
+                  <div style="font-size:12px;color:#94A3B8">Up 2.4% — yesterday baseline 5,159,180</div>
+                </div>
+              </div>
+              <p class="dodont-rule">Never <strong>bury the key metric in prose</strong>. Mixing label, value, and context into one line prevents users from scanning data quickly in a crisis context.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Principle 3 -->
+      <div class="ds-subsection">
+        <div class="label-tag">Principle 03 — Card Elevation</div>
+        <div class="dodont-grid">
+          <div class="dodont-card">
+            <div class="dodont-header do">
+              <div class="dodont-header-icon">✓</div>
+              DO
+            </div>
+            <div class="dodont-body">
+              <div class="dodont-example">
+                <div style="background:white;border-radius:12px;padding:16px;border:1px solid #E2E8F0;box-shadow:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04)">
+                  <div style="font-size:13px;font-weight:600;color:#334155">Subtle shadow card</div>
+                  <div style="font-size:12px;color:#94A3B8;margin-top:4px">White bg · thin border · gentle shadow</div>
+                </div>
+              </div>
+              <p class="dodont-rule">Use <strong>layered elevation</strong>: page bg (#F8FAFC) → card bg (white) + 1px border + shadow-sm. Hierarchy is created by lightness contrast, not dramatic shadows.</p>
+            </div>
+          </div>
+          <div class="dodont-card">
+            <div class="dodont-header dont">
+              <div class="dodont-header-icon">✕</div>
+              DON'T
+            </div>
+            <div class="dodont-body">
+              <div class="dodont-example">
+                <div style="background:white;border-radius:12px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.25)">
+                  <div style="font-size:13px;font-weight:600;color:#334155">Heavy shadow card</div>
+                  <div style="font-size:12px;color:#94A3B8;margin-top:4px">Page context is lost in the noise</div>
+                </div>
+              </div>
+              <p class="dodont-rule">Avoid <strong>heavy drop shadows</strong> on standard content cards. Overly dramatic shadows are visually noisy and undermine the calm, data-focused aesthetic.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <div style="border-top:1px solid var(--color-neutral-200);padding-top:var(--space-8);margin-top:var(--space-8);display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div style="font-size:var(--font-size-sm);font-weight:var(--font-weight-semibold);color:var(--color-neutral-700)">COVID-19 Dashboard Design System</div>
+        <div style="font-size:var(--font-size-xs);color:var(--color-neutral-400);margin-top:4px">Version 1.0 · Plus Jakarta Sans + DM Mono · Light mode only</div>
+      </div>
+      <div style="display:flex;gap:var(--space-2)">
+        <span class="badge badge--primary"><span class="badge-dot"></span>v1.0</span>
+        <span class="badge badge--neutral"><span class="badge-dot"></span>Light only</span>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Toast -->
+<div class="copy-toast" id="copyToast"></div>
+
+<script>
+// ── Copy hex to clipboard ──────────────────────────────────────
+function copyColor(hex, name) {
+  navigator.clipboard.writeText(hex).then(() => {
+    const toast = document.getElementById('copyToast');
+    toast.textContent = `Copied ${hex} (${name})`;
+    toast.classList.add('visible');
+    setTimeout(() => toast.classList.remove('visible'), 2200);
+  }).catch(() => {
+    // Fallback for older browsers
+    const el = document.createElement('textarea');
+    el.value = hex;
+    document.body.appendChild(el);
+    el.select();
+    document.execCommand('copy');
+    document.body.removeChild(el);
+    const toast = document.getElementById('copyToast');
+    toast.textContent = `Copied ${hex}`;
+    toast.classList.add('visible');
+    setTimeout(() => toast.classList.remove('visible'), 2200);
+  });
+}
+
+// ── Tab UI ─────────────────────────────────────────────────────
+document.getElementById('demoTabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('.tab-item');
+  if (!btn) return;
+  const tabId = btn.dataset.tab;
+
+  document.querySelectorAll('#demoTabs .tab-item').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+
+  document.querySelectorAll('.tab-content-panel').forEach(p => p.classList.remove('active'));
+  const panel = document.getElementById(`tab-${tabId}`);
+  if (panel) panel.classList.add('active');
+});
+
+// ── Sidebar active link on scroll ─────────────────────────────
+const sections = document.querySelectorAll('.ds-section[id]');
+const navLinks = document.querySelectorAll('.ds-sidebar a');
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const id = entry.target.id;
+      navLinks.forEach(link => {
+        link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
+      });
+    }
+  });
+}, { rootMargin: '-20% 0px -70% 0px' });
+
+sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
